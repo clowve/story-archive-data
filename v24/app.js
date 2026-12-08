@@ -35,6 +35,69 @@ function toast(msg){
 }
 const esc=s=>(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const wordChar=c=>!!c && (/[A-Za-z0-9_]/.test(c) || c.toLocaleUpperCase()!==c.toLocaleLowerCase());
+function exactPositions(text,query){
+  const src=String(text||""), qsrc=String(query||"");
+  const low=src.toLocaleLowerCase(), q=qsrc.toLocaleLowerCase();
+  if(!q)return[];
+  const out=[]; let from=0;
+  const needsLeft=wordChar(qsrc[0]), needsRight=wordChar(qsrc[qsrc.length-1]);
+  while(from<=low.length-q.length){
+    const i=low.indexOf(q,from); if(i<0)break;
+    const left=i>0?src[i-1]:"", right=i+qsrc.length<src.length?src[i+qsrc.length]:"";
+    if((!needsLeft||!wordChar(left)) && (!needsRight||!wordChar(right)))out.push(i);
+    from=i+Math.max(1,q.length);
+  } return out;
+}
+function findExact(text,query){const p=exactPositions(text,query);return p.length?p[0]:-1;}
+function renderInlineMarkdown(raw){
+  let s=esc(raw??""); const stash=[];
+  const put=html=>{const k="@@MD"+stash.length+"@@";stash.push(html);return k;};
+  s=s.replace(/`([^`\n]+)`/g,(_,x)=>put("<code>"+x+"</code>"));
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi,(_,label,url)=>put('<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+"</a>"));
+  s=s.replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/__([^_\n]+)__/g,"<strong>$1</strong>");
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  s=s.replace(/(^|[^_])_([^_\n]+)_/g,"$1<em>$2</em>");
+  s=s.replace(/~~([^~\n]+)~~/g,"<del>$1</del>");
+  stash.forEach((html,i)=>{s=s.replace("@@MD"+i+"@@",html);}); return s;
+}
+function renderMarkdownSafe(raw,{compact=false}={}){
+  const lines=String(raw??"").replace(/\r\n?/g,"\n").split("\n");
+  const out=[]; let para=[], list=null, quote=[], fence=false, code=[];
+  const flushPara=()=>{if(para.length){out.push("<p>"+para.map(renderInlineMarkdown).join("<br>")+"</p>");para=[];}};
+  const flushList=()=>{if(list){out.push("<"+list.tag+">"+list.items.map(x=>"<li>"+renderInlineMarkdown(x)+"</li>").join("")+"</"+list.tag+">");list=null;}};
+  const flushQuote=()=>{if(quote.length){out.push("<blockquote>"+quote.map(renderInlineMarkdown).join("<br>")+"</blockquote>");quote=[];}};
+  const flushAll=()=>{flushPara();flushList();flushQuote();};
+  for(const line of lines){
+    const fm=line.match(/^\s*```([^\s]*)\s*$/);
+    if(fm){if(!fence){flushAll();fence=true;code=[];}else{out.push("<pre><code>"+esc(code.join("\n"))+"</code></pre>");fence=false;code=[];}continue;}
+    if(fence){code.push(line);continue;}
+    if(!line.trim()){flushAll();continue;}
+    let m=line.match(/^(#{1,6})\s+(.+)$/);
+    if(m){flushAll();const n=compact?Math.min(4,m[1].length+2):m[1].length;out.push("<h"+n+">"+renderInlineMarkdown(m[2])+"</h"+n+">");continue;}
+    m=line.match(/^\s*>\s?(.*)$/); if(m){flushPara();flushList();quote.push(m[1]);continue;} else flushQuote();
+    m=line.match(/^\s*[-+*]\s+(.+)$/); if(m){flushPara();if(!list||list.tag!=="ul"){flushList();list={tag:"ul",items:[]};}list.items.push(m[1]);continue;}
+    m=line.match(/^\s*\d+[.)]\s+(.+)$/); if(m){flushPara();if(!list||list.tag!=="ol"){flushList();list={tag:"ol",items:[]};}list.items.push(m[1]);continue;}
+    flushList(); if(/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)){flushPara();out.push("<hr>");continue;}
+    para.push(line);
+  }
+  if(fence)out.push("<pre><code>"+esc(code.join("\n"))+"</code></pre>"); flushAll(); return out.join("");
+}
+function highlightHtml(html,query,mode){
+  if(!query.trim())return html;
+  const terms=(mode==="exact"||mode==="contains")?[query.trim()]:query.trim().split(/\s+/).filter(Boolean);
+  return html.split(/(<[^>]+>)/g).map(part=>{
+    if(part.startsWith("<"))return part; let s=part;
+    for(const term of terms.slice(0,16).sort((a,b)=>b.length-a.length)){
+      if(!term)continue;
+      if(mode==="exact"){const pos=exactPositions(s,term);if(!pos.length)continue;let out="",last=0;for(const i of pos){out+=s.slice(last,i)+"<mark>"+s.slice(i,i+term.length)+"</mark>";last=i+term.length;}s=out+s.slice(last);}
+      else{s=s.replace(new RegExp(rxEsc(term),"gi"),m=>"<mark>"+m+"</mark>");}
+    } return s;
+  }).join("");
+}
+function dateStartEpoch(v){if(!v)return null;const d=new Date(v+"T00:00:00");return Number.isFinite(d.getTime())?d.getTime()/1000:null;}
+function dateEndEpoch(v){if(!v)return null;const d=new Date(v+"T00:00:00");if(!Number.isFinite(d.getTime()))return null;d.setDate(d.getDate()+1);return d.getTime()/1000;}
 const fmtDate=t=>{
   if(!t)return"unknown date";
   try{return new Date(t*1000).toLocaleString([], {year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}
@@ -213,14 +276,18 @@ function matchMessage(m,query,mode){
   const text=m.text||"";
   if(!query)return{ok:true,idx:0,len:0};
   if(mode==="exact"){
-    const idx=text.toLowerCase().indexOf(query.toLowerCase());
+    const idx=findExact(text,query);
+    return{ok:idx>=0,idx,len:query.length};
+  }
+  if(mode==="contains"){
+    const idx=text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
     return{ok:idx>=0,idx,len:query.length};
   }
   if(mode==="loose"){
-    const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const low=text.toLowerCase();
-    if(!words.every(w=>low.includes(w)))return{ok:false,idx:-1,len:0};
-    const idx=Math.min(...words.map(w=>low.indexOf(w)).filter(i=>i>=0));
+    const words=query.trim().split(/\s+/).filter(Boolean);
+    const positions=words.map(w=>findExact(text,w));
+    if(positions.some(i=>i<0))return{ok:false,idx:-1,len:0};
+    const idx=Math.min(...positions);
     return{ok:true,idx:Math.max(0,idx),len:query.length};
   }
   const nt=normalizeNear(text), nq=normalizeNear(query);
@@ -257,6 +324,8 @@ function nextKeysFor(m){
 function passesFilters(m,opt){
   if(opt.account && m.account!==opt.account)return false;
   if(opt.role && m.role!==opt.role)return false;
+  if(opt.fromEpoch!=null && (m.time==null || m.time<opt.fromEpoch))return false;
+  if(opt.toEpoch!=null && (m.time==null || m.time>=opt.toEpoch))return false;
   if(!opt.recaps && m.type==="reasoning_recap")return false;
   if(opt.tf && !(m.title||"").toLowerCase().includes(opt.tf))return false;
   if(opt.branch==="current"&&!isCurrent(m))return false;
@@ -287,9 +356,11 @@ async function runSearch(){
     order:$("sortOrder").value,
     savedOnly:$("savedOnly").checked,
     recaps:$("includeRecaps").checked,
-    tf:$("titleFilter").value.trim().toLowerCase()
+    tf:$("titleFilter").value.trim().toLowerCase(),
+    fromEpoch:dateStartEpoch($("dateFrom").value),
+    toEpoch:dateEndEpoch($("dateTo").value)
   };
-  if(!query && !opt.tf && !opt.savedOnly && !opt.continuity && !opt.account && !opt.role && !opt.branch){
+  if(!query && !opt.tf && !opt.savedOnly && !opt.continuity && !opt.account && !opt.role && !opt.branch && opt.fromEpoch==null && opt.toEpoch==null){
     setStatus(`${manifest.stats.total_unique_messages.toLocaleString()} unique searchable generations ready. Enter a search or filter.`);
     $("results").innerHTML="";
     currentResults.clear();
@@ -384,7 +455,7 @@ function renderCard(m,query,mode,mi){
       <div class="title">${esc(m.title||"Untitled")}</div>
       <div class="meta">${fmtDate(m.time)} · ${esc(m.role)} ${m.model?"· "+esc(m.model):""}</div>${note}
     </div><div class="badges">${sourceBadge(m)}${continuityBadge(a.status)}${saved}${branchBadge(m)}${recap}</div></div>
-    <div class="snip">${highlight(snip,query,mode)}</div>
+    <div class="snip">${highlightHtml(renderMarkdownSafe(snip,{compact:true}),query,mode)}</div>
     <div class="actions">
       <button class="primary" onclick="openReader('${m.key}')">Read branch →</button>
       <button onclick="toggleFull('${m.key}')">Full generation</button>
@@ -394,7 +465,7 @@ function renderCard(m,query,mode,mi){
       <button onclick="copyMsg('${m.key}')">Copy</button>
       ${chatUrl?`<a class="btn" target="_blank" rel="noopener" href="${chatUrl}">Open current ChatGPT chat</a>`:""}
     </div>
-    <div class="full" id="full-${cssKey(m.key)}">${esc(m.text||"")}</div>
+    <div class="full" id="full-${cssKey(m.key)}">${renderMarkdownSafe(m.text||"")}</div>
     <div class="context" id="ctx-${cssKey(m.key)}" data-loaded="0"></div>
     <div class="annot" id="annot-${cssKey(m.key)}">
       <div class="annot-grid">
@@ -442,7 +513,7 @@ window.toggleContext=async k=>{
       const x=map.get(key);if(!x)return"";
       return`<div class="ctx ${key===k?"match":""}">
         <div class="who">${x.account==="current"?"CURRENT":"LEGACY"} · ${esc(x.role)} · ${fmtDate(x.time)} ${key===k?"· MATCH":""}</div>
-        <div class="body">${esc(x.text||"")}</div></div>`;
+        <div class="body">${renderMarkdownSafe(x.text||"",{compact:true})}</div></div>`;
     }).join("");
     e.dataset.loaded="1";
   }catch(err){e.textContent="Could not load nearby turns: "+String(err?.message||err);}
@@ -484,7 +555,7 @@ async function renderReader(){
       <div class="readerHeader"><div><div class="readerWho">${m.role==="user"?"JOYCE":"ASSISTANT"}</div>
       <div class="meta">${fmtDate(m.time)} ${m.model?"· "+esc(m.model):""}</div></div>
       <div class="badges">${sourceBadge(m)}${continuityBadge(a.status)}${a.saved?'<span class="badge saved">SAVED</span>':""}${branchBadge(m)}</div></div>
-      <div class="readerText">${esc(m.text||"")}</div>
+      <div class="readerText">${renderMarkdownSafe(m.text||"")}</div>
       <div class="readerNote">${versionBar}
         <div class="readerAnnot">
           <div><label>Continuity</label><select id="readerStatus" onchange="readerSetStatus(this.value)">
@@ -529,7 +600,7 @@ function boot(){
   $("searchBtn").addEventListener("click",runSearch);
   $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSearch();}});
   $("titleFilter").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSearch();}});
-  ["account","continuity","branch","role","mode","sortOrder","savedOnly","includeRecaps"].forEach(id=>$(id).addEventListener("change",()=>{ if(lastSearchRan) $("status").textContent="Filters changed — tap Search archive to refresh results."; }));
+  ["account","continuity","branch","role","mode","sortOrder","savedOnly","includeRecaps","dateFrom","dateTo"].forEach(id=>$(id).addEventListener("change",()=>{ if(lastSearchRan) $("status").textContent="Filters changed — tap Search archive to refresh results."; }));
   $("helpBtn").addEventListener("click",()=>$("helpModal").style.display="flex");
   $("helpModal").addEventListener("click",e=>{if(e.target.id==="helpModal")closeHelp();});
   $("exportBtn").addEventListener("click",()=>{

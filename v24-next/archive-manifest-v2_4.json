@@ -1,0 +1,216 @@
+{
+  "format": "JOYARCH2-encrypted-shards",
+  "version": 1,
+  "generated_at": "2026-12-08T10:55:09.057Z",
+  "shard_count": 20,
+  "shard_hash": "fnv1a32_mod",
+  "stats": {
+    "current_conversations": 330,
+    "legacy_conversations": 128,
+    "current_unique_messages": 56158,
+    "legacy_unique_messages": 5655,
+    "total_unique_messages": 61813,
+    "current_latest_raw_occurrences": 95613,
+    "legacy_latest_raw_occurrences": 5582,
+    "preserved_prior_legacy_messages": 73,
+    "messages_with_multiple_contexts": 14532,
+    "max_contexts_for_one_message": 7,
+    "text_conflicts": 0,
+    "parent_conflicts": 1
+  },
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 310000,
+    "salt_b64": "P-AWxhBPunzVFhfBlZv-IA"
+  },
+  "cipher": {
+    "name": "AES-GCM"
+  },
+  "verifier": {
+    "iv_b64": "5RKQMHgiKb3QegyS",
+    "cipher_b64": "MQXyPc-ustCt8r1bhAxVTLG7AVxmIJTIpy8U"
+  },
+  "shards": [
+    {
+      "id": 0,
+      "name": "archive-shard-00.enc",
+      "messages": 2865,
+      "plaintext_gzip_bytes": 2869261,
+      "ciphertext_bytes": 2869277,
+      "iv_b64": "zj44flItxGWqOngo",
+      "sha256_ciphertext": "2add22f5a13679859879280e10169ad670fe84d549ba88f2a2a552d9766e32e7"
+    },
+    {
+      "id": 1,
+      "name": "archive-shard-01.enc",
+      "messages": 3096,
+      "plaintext_gzip_bytes": 3034334,
+      "ciphertext_bytes": 3034350,
+      "iv_b64": "1srFK4pk-7f7mJvO",
+      "sha256_ciphertext": "d8702ff5a36bc7beda76dc58756eaa00a5acee7186ddfc557414a6e9f48d2bff"
+    },
+    {
+      "id": 2,
+      "name": "archive-shard-02.enc",
+      "messages": 3056,
+      "plaintext_gzip_bytes": 2866981,
+      "ciphertext_bytes": 2866997,
+      "iv_b64": "6bIF_KlagIJqAnPk",
+      "sha256_ciphertext": "4f4b12519536cd07712a0de6c2255c4a963edda57158878f0da8b83284a89c3f"
+    },
+    {
+      "id": 3,
+      "name": "archive-shard-03.enc",
+      "messages": 3109,
+      "plaintext_gzip_bytes": 3078952,
+      "ciphertext_bytes": 3078968,
+      "iv_b64": "G5jpDKYtobOfmi6N",
+      "sha256_ciphertext": "0ab1eb9796a6ae97d90a9573d53d1bd671a5aa53dc663446812cb869df635daa"
+    },
+    {
+      "id": 4,
+      "name": "archive-shard-04.enc",
+      "messages": 3135,
+      "plaintext_gzip_bytes": 3137784,
+      "ciphertext_bytes": 3137800,
+      "iv_b64": "6QD-WnQ7NaV1JwaR",
+      "sha256_ciphertext": "77fa72c1842967388070e0d51efbba559a531e62f5ac61bbcbd6570b792135a7"
+    },
+    {
+      "id": 5,
+      "name": "archive-shard-05.enc",
+      "messages": 3169,
+      "plaintext_gzip_bytes": 3075739,
+      "ciphertext_bytes": 3075755,
+      "iv_b64": "qe82eInHHVY7Ixjy",
+      "sha256_ciphertext": "780e1d28edefc24fe06c63d36914c1e1d4edb2882b978dfb0cfa6167eec98266"
+    },
+    {
+      "id": 6,
+      "name": "archive-shard-06.enc",
+      "messages": 3040,
+      "plaintext_gzip_bytes": 2852071,
+      "ciphertext_bytes": 2852087,
+      "iv_b64": "usIm-Y5-pJtzzwj0",
+      "sha256_ciphertext": "4c3b5b7121c6f528f831d70dbeb5fb17683242308896c6afd20553456a31c8c9"
+    },
+    {
+      "id": 7,
+      "name": "archive-shard-07.enc",
+      "messages": 3144,
+      "plaintext_gzip_bytes": 3069198,
+      "ciphertext_bytes": 3069214,
+      "iv_b64": "tnngvoQALG5Z8gmX",
+      "sha256_ciphertext": "4145af7db6943a14d7e094e18b7ddca5f36608e2a7f5e5cdc710c8219c8c9dff"
+    },
+    {
+      "id": 8,
+      "name": "archive-shard-08.enc",
+      "messages": 3206,
+      "plaintext_gzip_bytes": 3170460,
+      "ciphertext_bytes": 3170476,
+      "iv_b64": "X1kMDxiL8cvl5YfX",
+      "sha256_ciphertext": "4ba4da1e050714df8ac903cc2a857f6c1f42bc5b4baa677ac33fc9a52935c9a6"
+    },
+    {
+      "id": 9,
+      "name": "archive-shard-09.enc",
+      "messages": 3146,
+      "plaintext_gzip_bytes": 3215970,
+      "ciphertext_bytes": 3215986,
+      "iv_b64": "_EEzZOlRpGu-D1zZ",
+      "sha256_ciphertext": "30b603f945f9ab78e81d5f96479815d9ab57f741b33d0fbbbb0f51092a5242ab"
+    },
+    {
+      "id": 10,
+      "name": "archive-shard-10.enc",
+      "messages": 3043,
+      "plaintext_gzip_bytes": 2931905,
+      "ciphertext_bytes": 2931921,
+      "iv_b64": "ka7iIlgvKfnlYZO-",
+      "sha256_ciphertext": "0c4fddaaab32788577abbc0a983fcfeee7c2e021c2578fd43ad3606c175c3dcb"
+    },
+    {
+      "id": 11,
+      "name": "archive-shard-11.enc",
+      "messages": 3174,
+      "plaintext_gzip_bytes": 3225708,
+      "ciphertext_bytes": 3225724,
+      "iv_b64": "CUvHfrB0YoU4-WAg",
+      "sha256_ciphertext": "3ae5b781116c206e4c9c8dbf24e7099fa868ad73c4a1e32100a780cc84cd780b"
+    },
+    {
+      "id": 12,
+      "name": "archive-shard-12.enc",
+      "messages": 3175,
+      "plaintext_gzip_bytes": 3308572,
+      "ciphertext_bytes": 3308588,
+      "iv_b64": "0QnY4x_GzyIp-5Jf",
+      "sha256_ciphertext": "7e8a985507775ff1db14cda66dd6c38720f8e1e0c90ccbac5064b131f45594e1"
+    },
+    {
+      "id": 13,
+      "name": "archive-shard-13.enc",
+      "messages": 3061,
+      "plaintext_gzip_bytes": 3042184,
+      "ciphertext_bytes": 3042200,
+      "iv_b64": "HMrfFwHg6Z4vyH60",
+      "sha256_ciphertext": "73ccdb6e893480e1cf9a8d10d71551c2a0e9831d2945d55c3f93c07e577abfea"
+    },
+    {
+      "id": 14,
+      "name": "archive-shard-14.enc",
+      "messages": 3172,
+      "plaintext_gzip_bytes": 3118629,
+      "ciphertext_bytes": 3118645,
+      "iv_b64": "wyoucusTaUkgX9Xu",
+      "sha256_ciphertext": "24bc0353929e4c3cce01c8ad7fa1404558a4c8008b240dc12546a6765c8985db"
+    },
+    {
+      "id": 15,
+      "name": "archive-shard-15.enc",
+      "messages": 2950,
+      "plaintext_gzip_bytes": 3009373,
+      "ciphertext_bytes": 3009389,
+      "iv_b64": "GsGaz7XqEsqENvuM",
+      "sha256_ciphertext": "fcf9682ed0b867e48f1371233c4b82321693e940f1730d5049c08e39bc104fd0"
+    },
+    {
+      "id": 16,
+      "name": "archive-shard-16.enc",
+      "messages": 3056,
+      "plaintext_gzip_bytes": 3105856,
+      "ciphertext_bytes": 3105872,
+      "iv_b64": "TpPXgd2ODWvUq5l7",
+      "sha256_ciphertext": "b8b6f7fff3b854dcca354ee31052fd408c5a03f1b4c256b23e7dbd2dd005b98d"
+    },
+    {
+      "id": 17,
+      "name": "archive-shard-17.enc",
+      "messages": 3105,
+      "plaintext_gzip_bytes": 3000048,
+      "ciphertext_bytes": 3000064,
+      "iv_b64": "SS6jj0BJwbMCvowD",
+      "sha256_ciphertext": "ae24a735b1862197f07678133f9c8f533ad35f5c0d701ba8c3aa42d964e8b0cb"
+    },
+    {
+      "id": 18,
+      "name": "archive-shard-18.enc",
+      "messages": 3081,
+      "plaintext_gzip_bytes": 3037850,
+      "ciphertext_bytes": 3037866,
+      "iv_b64": "7BRIsAMv2prIocLV",
+      "sha256_ciphertext": "2fd362679998ec588d616f253bf1a80f24a66b0b030e283a613a632a79b0bd85"
+    },
+    {
+      "id": 19,
+      "name": "archive-shard-19.enc",
+      "messages": 3030,
+      "plaintext_gzip_bytes": 3013873,
+      "ciphertext_bytes": 3013889,
+      "iv_b64": "Pvlz8FM8tY-BPvb7",
+      "sha256_ciphertext": "0fef50ea1a4a58f4d5f8ecbcc07c488dcd55256e817dbf43b865a65fb0528f31"
+    }
+  ]
+}

@@ -26,13 +26,14 @@ body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-u
 h1 { font-size:25px; margin:0 0 2px; }
 .sub { color:var(--muted); margin-bottom:14px; }
 .searchbar { position:sticky; top:0; z-index:30; background:color-mix(in srgb,var(--bg) 94%, transparent); backdrop-filter:blur(14px); padding:10px 0 12px; }
-input[type=search], input[type=text], input[type=password], select, textarea {
+input[type=search], input[type=text], input[type=password], input[type=date], select, textarea {
   border:1px solid var(--border); border-radius:10px; background:var(--panel); color:var(--text); outline:none;
 }
-input[type=search], input[type=text], input[type=password] { width:100%; padding:13px 14px; font-size:16px; }
+input[type=search], input[type=text], input[type=password], input[type=date] { width:100%; padding:13px 14px; font-size:16px; }
+input[type=date] { color-scheme:inherit; }
 textarea { width:100%; min-height:100px; padding:10px 12px; font:inherit; resize:vertical; }
 input:focus, select:focus, textarea:focus { border-color:var(--accent); }
-.grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-top:9px; }
+.grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; margin-top:9px; }
 .grid label { font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
 select { padding:8px; font-size:13px; }
 .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
@@ -59,15 +60,15 @@ button:disabled { opacity:.35; cursor:default; }
 .badge.noncanon { color:var(--noncanon); }
 .badge.saved { color:var(--saved); }
 .badge.alt { color:var(--legacy); }
-.snip { padding:4px 13px 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.snip { padding:4px 13px 12px; overflow-wrap:anywhere; }
 mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
 .actions { border-top:1px solid var(--border); padding:8px 10px; display:flex; gap:6px; flex-wrap:wrap; }
 .full,.context,.annot { display:none; border-top:1px solid var(--border); padding:12px 13px; }
-.full { white-space:pre-wrap; overflow-wrap:anywhere; max-height:68vh; overflow:auto; }
+.full { overflow-wrap:anywhere; max-height:68vh; overflow:auto; }
 .ctx { border-left:3px solid var(--border); padding:8px 10px; margin:7px 0; background:var(--soft); border-radius:0 8px 8px 0; }
 .ctx.match { border-left-color:var(--accent); }
 .ctx .who { color:var(--muted); font-size:11px; margin-bottom:4px; }
-.ctx .body { white-space:pre-wrap; max-height:240px; overflow:auto; }
+.ctx .body { max-height:240px; overflow:auto; }
 .annot-grid { display:grid; grid-template-columns:220px 1fr; gap:10px; align-items:start; }
 .annot .label { font-size:12px; color:var(--muted); margin-bottom:5px; }
 .toolbar { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 4px; }
@@ -93,7 +94,7 @@ mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
 .readerMessage { border:1px solid var(--border); background:var(--panel); border-radius:14px; overflow:hidden; }
 .readerHeader { padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
 .readerWho { font-weight:760; }
-.readerText { padding:18px 16px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px; line-height:1.6; }
+.readerText { padding:18px 16px; overflow-wrap:anywhere; font-size:16px; line-height:1.6; }
 .readerNote { border-top:1px solid var(--border); padding:12px 14px; }
 .readerNav { position:absolute; bottom:0; left:0; right:0; border-top:1px solid var(--border); background:color-mix(in srgb,var(--panel) 96%,transparent); backdrop-filter:blur(14px); }
 .readerNavInner { max-width:960px; margin:auto; padding:10px 12px; display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; }
@@ -109,6 +110,34 @@ mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
 .readerAnnot { display:grid; grid-template-columns:180px 1fr; gap:10px; align-items:start; margin-top:12px; }
 .readerAnnot label { font-size:11px; color:var(--muted); display:block; margin-bottom:4px; }
 .readerClose { font-size:14px; }
+
+/* Safe Markdown rendering */
+.snip p,.full p,.ctx .body p,.readerText p { margin:.55em 0; }
+.snip p:first-child,.full p:first-child,.ctx .body p:first-child,.readerText p:first-child { margin-top:0; }
+.snip p:last-child,.full p:last-child,.ctx .body p:last-child,.readerText p:last-child { margin-bottom:0; }
+.readerText h1,.readerText h2,.readerText h3,.readerText h4,.readerText h5,.readerText h6,
+.full h1,.full h2,.full h3,.full h4,.full h5,.full h6 { line-height:1.25; margin:1em 0 .45em; }
+.readerText h1,.full h1 { font-size:1.48em; }
+.readerText h2,.full h2 { font-size:1.3em; }
+.readerText h3,.full h3 { font-size:1.15em; }
+.snip h1,.snip h2,.snip h3,.snip h4,.snip h5,.snip h6,
+.ctx .body h1,.ctx .body h2,.ctx .body h3,.ctx .body h4,.ctx .body h5,.ctx .body h6 {
+  font-size:1em; line-height:1.35; margin:.65em 0 .3em; font-weight:760;
+}
+.snip ul,.snip ol,.full ul,.full ol,.ctx .body ul,.ctx .body ol,.readerText ul,.readerText ol { margin:.55em 0; padding-left:1.45em; }
+.snip li,.full li,.ctx .body li,.readerText li { margin:.18em 0; }
+.snip blockquote,.full blockquote,.ctx .body blockquote,.readerText blockquote {
+  margin:.7em 0; padding:.25em .8em; border-left:3px solid var(--border); color:var(--muted);
+}
+.snip code,.full code,.ctx .body code,.readerText code {
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--soft); border-radius:5px; padding:.08em .32em; font-size:.92em;
+}
+.snip pre,.full pre,.ctx .body pre,.readerText pre {
+  background:var(--soft); border:1px solid var(--border); border-radius:9px; padding:10px 11px; overflow:auto; white-space:pre; line-height:1.45;
+}
+.snip pre code,.full pre code,.ctx .body pre code,.readerText pre code { background:none; padding:0; }
+.snip a,.full a,.ctx .body a,.readerText a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.snip hr,.full hr,.ctx .body hr,.readerText hr { border:0; border-top:1px solid var(--border); margin:1em 0; }
 
 @media(max-width:780px){
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -185,7 +214,8 @@ mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
         </label>
         <label>Search mode
           <select id="mode">
-            <option value="exact">Exact phrase</option>
+            <option value="exact">Exact word / phrase</option>
+            <option value="contains">Contains substring</option>
             <option value="loose">All words, any order</option>
             <option value="near">Near phrase</option>
           </select>
@@ -195,6 +225,12 @@ mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select>
+        </label>
+        <label>From date
+          <input id="dateFrom" type="date">
+        </label>
+        <label>To date
+          <input id="dateTo" type="date">
         </label>
       </div>
 
@@ -226,7 +262,7 @@ mark { background:#ffe26c; color:#111; padding:0 1px; border-radius:2px; }
     <p>Your Canon / Reference / Non-canon labels, saved passages, and notes are stored separately from the archive text.</p>
     <p>On this cloud reader they live in this browser’s <code>localStorage</code>. That normally survives closing and reopening the site in the same browser, but it is <b>not</b> a safe long-term backup and it does not automatically sync between devices.</p>
     <p><b>Export annotations</b> downloads a tiny JSON backup. Later, when we rebuild the archive from newer ChatGPT exports, those annotations can be re-applied using stable account + message IDs.</p>
-    <p><b>Read branch</b> uses the original parent/child graph in your ChatGPT export. If a turn has multiple continuations, the reader shows them instead of pretending there is only one correct “next” turn.</p><p><b>Mobile beta:</b> searches deliberately run only when you press Enter or tap Search, so Safari does not repeatedly decrypt all shards while you type.</p>
+    <p><b>Read branch</b> uses the original parent/child graph in your ChatGPT export. If a turn has multiple continuations, the reader shows them instead of pretending there is only one correct “next” turn.</p><p><b>Search modes:</b> Exact word / phrase respects word boundaries, so <code>meta</code> will not match <code>metal</code> or <code>metabolic</code>. Contains substring preserves the old substring behavior. Date filters use your browser’s local calendar dates and include the full To date.</p><p><b>Formatting:</b> archived Markdown is rendered locally with raw HTML escaped, preserving headings, emphasis, lists, quotes, links, and code without allowing archived HTML or scripts to execute.</p><p><b>Mobile beta:</b> searches deliberately run only when you press Enter or tap Search, so Safari does not repeatedly decrypt all shards while you type.</p>
     <div class="row"><button onclick="closeHelp()">Close</button></div>
   </div>
 </div>
